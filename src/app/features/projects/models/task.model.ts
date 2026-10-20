@@ -8,7 +8,7 @@ export interface Task {
   title: string;
   priority: TaskPriority;
   status: TaskStatus;
-  dueDate: String ;
-  description : String ;
+  dueDate: string ;
+  description : string ;
   assigneeId?: number; // Propriedé optionnelle autorisant un ID de membre
 }

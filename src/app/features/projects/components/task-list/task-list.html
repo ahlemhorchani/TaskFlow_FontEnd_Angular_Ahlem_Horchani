@@ -12,19 +12,52 @@
       class="p-3 rounded-r-lg border-y border-r border-slate-100 border-l-4 shadow-2xs flex items-center justify-between gap-3 transition-colors"
       [ngClass]="getTaskStatusClass(task.status)"
     >
-      <!-- Titre -->
-      <span class="text-sm font-medium leading-tight">
-            {{ task.title }}
-          </span>
+      <!-- Titre, Description et Échéance -->
+      <div class="flex flex-col gap-0.5">
+            <span class="text-sm font-medium leading-tight text-slate-800">
+              {{ task.title }}
+            </span>
+
+        <!-- Consigne 2 : Afficher la description uniquement si elle existe -->
+        @if (task.description) {
+        <p class="text-xs text-slate-600">
+          {{ task.description | truncate:40 }}
+        </p>
+        }
+
+        <!-- Consigne 1 : Utilisation de l'alias 'as' pour l'échéance -->
+        @if (task.dueDate; as dateEcheance) {
+        <span class="text-[11px] text-slate-500">
+                {{ dateEcheance | date:'dd/MM/yyyy' }} · {{ dateEcheance | deadline }}
+              </span>
+        } @else {
+        <span class="text-[11px] text-slate-400 italic">
+                Aucune échéance
+              </span>
+        }
+      </div>
 
       <!-- Badges de statut et priorité -->
       <div class="flex items-center gap-1.5 shrink-0">
-            <span
-              class="text-[11px] px-2 py-0.5 rounded-md"
-              [ngClass]="getPriorityClass(task.priority)"
-            >
+        <!-- Consigne 3 : Bloc @switch pour le symbole de priorité -->
+        <span
+          class="text-[11px] px-2 py-0.5 rounded-md flex items-center gap-1"
+          [ngClass]="getPriorityClass(task.priority)"
+        >
+              @switch (task.priority) {
+                @case ('Haute') {
+                  <span>▲</span>
+                }
+                @case ('Moyenne') {
+                  <span>●</span>
+                }
+                @default {
+                  <span>▼</span>
+                }
+              }
               {{ task.priority }}
             </span>
+
         <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/80 border border-slate-200/60 shadow-2xs">
               {{ task.status }}
             </span>

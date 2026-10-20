@@ -1,11 +1,13 @@
 import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Task, TaskPriority, TaskStatus } from '../../models/task.model';
+import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
+import { DeadlinePipe} from '../../../../shared/pipes/deadline.pip';
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TruncatePipe,DeadlinePipe],
   templateUrl: './task-list.html',
   styleUrl: './task-list.css',
 })
