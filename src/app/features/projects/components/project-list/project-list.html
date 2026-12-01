@@ -24,3 +24,19 @@
     }
   </div>
 </div>
+
+<!-- features/projects/components/project-list/project-list.component.html -->
+<h2>Gestion des projets</h2>
+
+<!-- Un seul formulaire qui s'adapte selon que selectedProject est null ou non -->
+<app-project-form
+  [projectToEdit]="selectedProject"
+  (projectSubmitted)="handleProjectSave($event)"
+></app-project-form>
+
+<h2>Gestion des Tasks</h2>
+
+<app-task-form
+  [taskToEdit]="selectedTask"
+  (taskSubmitted)="handleTaskSubmitted($event)"
+/>

@@ -1,0 +1,188 @@
+<!-- features/tasks/components/task-form/task-form.html -->
+<form
+  [formGroup]="taskForm"
+  (ngSubmit)="onSubmit()"
+  novalidate
+  class="max-w-2xl mx-auto bg-white p-6 rounded-xl shadow-md border border-gray-200 space-y-5"
+>
+  <h3 class="text-lg font-bold text-gray-800">
+    {{ isEditMode ? 'Modifier la tâche' : 'Nouvelle tâche' }}
+  </h3>
+
+  <!-- Titre (Obligatoire, min 3 caractères) -->
+  @let titleCtrl = taskForm.get('title');
+  <div>
+    <label for="task-title" class="block text-sm font-medium text-gray-700 mb-1">
+      Titre <span class="text-red-500">*</span>
+    </label>
+    <input
+      id="task-title"
+      type="text"
+      formControlName="title"
+      placeholder="Ex: Configurer l'API REST"
+      class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
+      [class]="
+        titleCtrl?.invalid && titleCtrl?.touched
+          ? 'border-red-500 focus:ring-red-200'
+          : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+      "
+    />
+    @if (titleCtrl?.invalid && titleCtrl?.touched) {
+    <div class="mt-1 text-xs text-red-600 space-y-0.5">
+      @if (titleCtrl?.errors?.['required']) {
+      <p>Le titre est obligatoire.</p>
+      }
+      @if (titleCtrl?.errors?.['minlength']) {
+      <p>
+        Le titre doit contenir au moins {{ titleCtrl?.errors?.['minlength'].requiredLength }} caractères.
+      </p>
+      }
+    </div>
+    }
+  </div>
+
+  <!-- Description (Max 200 caractères) -->
+  @let descCtrl = taskForm.get('description');
+  <div>
+    <label for="task-description" class="block text-sm font-medium text-gray-700 mb-1">
+      Description
+    </label>
+    <textarea
+      id="task-description"
+      rows="3"
+      formControlName="description"
+      placeholder="Détails de la tâche (200 caractères max)..."
+      class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
+      [class]="
+        descCtrl?.invalid && descCtrl?.touched
+          ? 'border-red-500 focus:ring-red-200'
+          : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+      "
+    ></textarea>
+    @if (descCtrl?.invalid && descCtrl?.touched) {
+    <div class="mt-1 text-xs text-red-600">
+      @if (descCtrl?.errors?.['maxlength']) {
+      <p>
+        La description ne doit pas dépasser {{ descCtrl?.errors?.['maxlength'].requiredLength }} caractères.
+      </p>
+      }
+    </div>
+    }
+  </div>
+
+  <!-- Priorité & Statut -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Priorité (Obligatoire) -->
+    @let priorityCtrl = taskForm.get('priority');
+    <div>
+      <label for="task-priority" class="block text-sm font-medium text-gray-700 mb-1">
+        Priorité <span class="text-red-500">*</span>
+      </label>
+      <select
+        id="task-priority"
+        formControlName="priority"
+        class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
+        [class]="
+          priorityCtrl?.invalid && priorityCtrl?.touched
+            ? 'border-red-500 focus:ring-red-200'
+            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+        "
+      >
+        @for (prio of priorities; track prio) {
+        <option [value]="prio">{{ prio }}</option>
+        }
+      </select>
+      @if (priorityCtrl?.invalid && priorityCtrl?.touched) {
+      <div class="mt-1 text-xs text-red-600">
+        @if (priorityCtrl?.errors?.['required']) {
+        <p>La priorité est obligatoire.</p>
+        }
+      </div>
+      }
+    </div>
+
+    <!-- Statut (Obligatoire) -->
+    @let statusCtrl = taskForm.get('status');
+    <div>
+      <label for="task-status" class="block text-sm font-medium text-gray-700 mb-1">
+        Statut <span class="text-red-500">*</span>
+      </label>
+      <select
+        id="task-status"
+        formControlName="status"
+        class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
+        [class]="
+          statusCtrl?.invalid && statusCtrl?.touched
+            ? 'border-red-500 focus:ring-red-200'
+            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+        "
+      >
+        @for (st of statuses; track st) {
+        <option [value]="st">{{ st }}</option>
+        }
+      </select>
+      @if (statusCtrl?.invalid && statusCtrl?.touched) {
+      <div class="mt-1 text-xs text-red-600">
+        @if (statusCtrl?.errors?.['required']) {
+        <p>Le statut est obligatoire.</p>
+        }
+      </div>
+      }
+    </div>
+  </div>
+
+  <!-- Date d'échéance (Obligatoire) & Utilisateur assigné (Facultatif) -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    @let dueDateCtrl = taskForm.get('dueDate');
+    <div>
+      <label for="task-due-date" class="block text-sm font-medium text-gray-700 mb-1">
+        Date d'échéance <span class="text-red-500">*</span>
+      </label>
+      <input
+        id="task-due-date"
+        type="date"
+        formControlName="dueDate"
+        class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
+        [class]="
+          dueDateCtrl?.invalid && dueDateCtrl?.touched
+            ? 'border-red-500 focus:ring-red-200'
+            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+        "
+      />
+      @if (dueDateCtrl?.invalid && dueDateCtrl?.touched) {
+      <div class="mt-1 text-xs text-red-600">
+        @if (dueDateCtrl?.errors?.['required']) {
+        <p>La date d'échéance est obligatoire.</p>
+        }
+      </div>
+      }
+    </div>
+
+    <div>
+      <label for="task-assignee" class="block text-sm font-medium text-gray-700 mb-1">
+        Utilisateur assigné <span class="text-gray-400 text-xs">(facultatif)</span>
+      </label>
+      <select
+        id="task-assignee"
+        formControlName="assigneeId"
+        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 transition"
+      >
+        <option [ngValue]="null">-- Non assigné --</option>
+        @for (user of users(); track user.id) {
+        <option [ngValue]="user.id">{{ user.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Bouton de soumission -->
+  <div class="flex justify-end pt-2">
+    <button
+      type="submit"
+      [disabled]="taskForm.invalid"
+      class="px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
+    >
+      {{ isEditMode ? 'Modifier la tâche' : 'Ajouter la tâche' }}
+    </button>
+  </div>
+</form>

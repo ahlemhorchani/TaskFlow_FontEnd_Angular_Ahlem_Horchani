@@ -1,19 +1,36 @@
-// core/services/project.service.ts
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { Project } from '../../features/projects/models/project.model'; // Ajustez le chemin selon votre projet
-import { PROJECTS } from '../../features/projects/data/projects.data'; // Ajustez le chemin de vos données statiques
+import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap, catchError, throwError } from 'rxjs';
+import { Project } from '../../features/projects/models/project.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProjectService {
-  constructor() {}
+  private serviceId: string;
+  private httpClient = inject(HttpClient);
+  private apiUrl = 'http://localhost:3000/projects';
 
-  /**
-   * Récupère la liste des projets sous forme d'Observable.
-   */
+  // 1. Déclaration des Signals pour le chargement et les erreurs
+  loading = signal<boolean>(false);
+  error = signal<string | null>(null);
+
+  constructor() {
+    this.serviceId = Math.random().toString(36).substring(2, 9);
+    console.log(`[ProjectService] Instance créée avec l'ID : ${this.serviceId}`);
+  }
+
   getProjects(): Observable<Project[]> {
-    return of(PROJECTS);
+    this.loading.set(true);
+    this.error.set(null);
+
+    return this.httpClient.get<Project[]>(this.apiUrl).pipe(
+      tap(() => this.loading.set(false)),
+      catchError((err) => {
+        this.error.set('Erreur lors du chargement des projets.');
+        this.loading.set(false);
+        return throwError(() => err);
+      }),
+    );
   }
 }

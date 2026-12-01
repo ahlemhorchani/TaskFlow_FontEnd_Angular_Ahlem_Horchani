@@ -2,12 +2,15 @@ import { Component, signal, computed, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProjectCardComponent } from '../project-card/project-card';
 import { Project } from '../../models/project.model';
+import { Task } from '../../models/task.model'; // <-- Ajustez selon l'emplacement de task.model.ts
 import { ProjectService } from '../../../../core/services/project.service';
+import { ProjectFormComponent } from '../project-form/project-form';
+import { TaskFormComponent } from '../task-form/task-form';
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [FormsModule, ProjectCardComponent],
+  imports: [FormsModule, ProjectCardComponent, ProjectFormComponent, TaskFormComponent],
   templateUrl: './project-list.html',
   styleUrl: './project-list.css',
 })
@@ -31,8 +34,6 @@ export class ProjectListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    // Correction du type : (projects: Project[]) au lieu de (projects: Project)
-    // Correction de la variable : this.projectService au lieu de this.ProjectService
     this.projectService.getProjects().subscribe((projects: Project[]) => {
       this.projects.set(projects);
     });
@@ -40,5 +41,24 @@ export class ProjectListComponent implements OnInit {
 
   onProjectSelected(project: Project): void {
     console.log('Projet sélectionné :', project);
+  }
+
+  selectedProject: Project | null = null;
+
+  selectForEdit(project: Project): void {
+    this.selectedProject = project;
+  }
+
+  handleProjectSave(project: Project): void {
+    console.log('Reçu du formulaire :', project);
+    // Ici : ajouter si création, ou mettre à jour si modification
+    this.selectedProject = null; // Repasse en mode création après sauvegarde
+  }
+
+  selectedTask: Task | null = null;
+
+  handleTaskSubmitted(task: Task): void {
+    console.log('Tâche reçue dans le parent :', task);
+    this.selectedTask = null;
   }
 }
