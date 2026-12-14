@@ -83,5 +83,20 @@
     >
       Supprime
     </button>
+    @if (projectId() !== null) {
+    <a
+      [routerLink]="[
+      '/projects',
+      projectId(),
+      'tasks',
+      task().id,
+      'edit'
+    ]"
+      class="text-[11px] font-medium px-2.5 py-1 rounded-md
+           bg-indigo-600 hover:bg-indigo-700 text-white"
+    >
+      Modifier
+    </a>
+    }
   </div>
 </article>

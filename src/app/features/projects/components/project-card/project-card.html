@@ -147,6 +147,7 @@
 
         <app-task-list
           [tasks]="affichagetranche()"
+          [projectId]="project().id"
           [showAssignee]="showAssignee()"
           [assigneesMap]="assigneesMap()"
           (editTask)="onTaskEdit($event)"
@@ -165,6 +166,7 @@
 
         <app-task-list
           [tasks]="affichagePrioritaire()"
+          [projectId]="project().id"
           (editTask)="onTaskEdit($event)"
           (deleteTask)="onTaskDelete($event)"
         ></app-task-list>

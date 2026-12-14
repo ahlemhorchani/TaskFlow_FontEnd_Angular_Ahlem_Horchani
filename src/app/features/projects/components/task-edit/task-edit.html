@@ -1,1 +1,40 @@
-<p>task-edit works!</p>
+
+<section class="bg-white rounded-xl border shadow-sm p-6 space-y-4">
+
+  <h2 class="text-xl font-bold text-gray-800">
+    Modifier la tâche
+  </h2>
+
+  @if (loading()) {
+  <p class="text-indigo-600">
+    Chargement de la tâche...
+  </p>
+  }
+
+  @else if (errorMessage() && !task()) {
+  <p class="text-red-600">
+    {{ errorMessage() }}
+  </p>
+
+  <button
+    type="button"
+    (click)="onCancel()"
+    class="px-4 py-2 rounded bg-gray-200"
+  >
+    Retour au projet
+  </button>
+  }
+
+  @else if (task(); as currentTask) {
+  <app-task-form
+    [projectId]="id()"
+    [taskToEdit]="currentTask"
+    [isSubmitting]="isSubmitting()"
+    [statusMessage]="statusMessage()"
+    [errorMessage]="errorMessage()"
+    (taskSubmitted)="onSubmit($event)"
+    (cancelled)="onCancel()"
+  />
+  }
+
+</section>

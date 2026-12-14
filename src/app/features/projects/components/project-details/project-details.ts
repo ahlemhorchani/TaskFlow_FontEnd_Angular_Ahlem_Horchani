@@ -1,4 +1,5 @@
 import { Component, inject, input, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { distinctUntilChanged, switchMap, tap, catchError, of } from 'rxjs';
 
@@ -8,7 +9,10 @@ import { ProjectService } from '../../../../core/services/project.service';
 @Component({
   selector: 'app-project-details',
   standalone: true,
-  imports: [],
+
+  // RouterOutlet permet d'afficher TaskCreate et TaskEdit
+  imports: [RouterOutlet],
+
   styleUrl: './project-details.css',
   templateUrl: './project-details.html',
 })

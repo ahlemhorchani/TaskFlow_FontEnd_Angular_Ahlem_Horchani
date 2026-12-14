@@ -1,6 +1,8 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+
 import { Task } from '../../models/task.model';
+
 import { TaskItemComponent, TaskStatusChangeEvent } from '../task-item/task-item';
 
 @Component({
@@ -15,6 +17,9 @@ export class TaskListComponent {
   tasks = input.required<Task[]>();
   showAssignee = input<boolean>(false);
   assigneesMap = input<Record<string, string>>({});
+
+  // Nouvel input : identifiant du projet parent
+  projectId = input<string | number | null>(null);
 
   // Outputs
   editTask = output<Task>();

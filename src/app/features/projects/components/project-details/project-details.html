@@ -5,21 +5,18 @@
     Détails du projet
   </h2>
 
-  <!-- Chargement -->
   @if (loading()) {
   <p class="text-indigo-600">
     Chargement du projet...
   </p>
   }
 
-  <!-- Erreur -->
   @else if (errorMessage()) {
   <div class="p-4 rounded-lg bg-red-50 text-red-700">
     {{ errorMessage() }}
   </div>
   }
 
-  <!-- Projet chargé -->
   @else if (project(); as currentProject) {
 
   <div class="bg-white rounded-xl shadow-sm border p-6 space-y-4">
@@ -37,43 +34,37 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
       <div>
-          <span class="font-semibold text-gray-700">
-            Identifiant :
-          </span>
+        <span class="font-semibold text-gray-700">Identifiant :</span>
         {{ currentProject.id }}
       </div>
 
       <div>
-          <span class="font-semibold text-gray-700">
-            Statut :
-          </span>
+        <span class="font-semibold text-gray-700">Statut :</span>
         {{ currentProject.status }}
       </div>
 
       <div>
-          <span class="font-semibold text-gray-700">
-            Date de début :
-          </span>
+        <span class="font-semibold text-gray-700">Date de début :</span>
         {{ currentProject.startDate }}
       </div>
 
       <div>
-          <span class="font-semibold text-gray-700">
-            Budget :
-          </span>
+        <span class="font-semibold text-gray-700">Budget :</span>
         {{ currentProject.budget }}
       </div>
 
       <div>
-          <span class="font-semibold text-gray-700">
-            Nombre de tâches :
-          </span>
+        <span class="font-semibold text-gray-700">Nombre de tâches :</span>
         {{ currentProject.tasks.length }}
       </div>
 
     </div>
-
   </div>
   }
+
+  <!-- Routes enfants : création et modification des tâches -->
+  <div class="mt-6">
+    <router-outlet></router-outlet>
+  </div>
 
 </section>
