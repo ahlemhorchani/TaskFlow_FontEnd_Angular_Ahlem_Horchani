@@ -1,0 +1,79 @@
+
+<section class="container mx-auto p-6 space-y-6">
+
+  <h2 class="text-2xl font-bold text-gray-800">
+    Détails du projet
+  </h2>
+
+  <!-- Chargement -->
+  @if (loading()) {
+  <p class="text-indigo-600">
+    Chargement du projet...
+  </p>
+  }
+
+  <!-- Erreur -->
+  @else if (errorMessage()) {
+  <div class="p-4 rounded-lg bg-red-50 text-red-700">
+    {{ errorMessage() }}
+  </div>
+  }
+
+  <!-- Projet chargé -->
+  @else if (project(); as currentProject) {
+
+  <div class="bg-white rounded-xl shadow-sm border p-6 space-y-4">
+
+    <div>
+      <h3 class="text-xl font-bold text-gray-800">
+        {{ currentProject.name }}
+      </h3>
+
+      <p class="text-gray-500 mt-2">
+        {{ currentProject.description }}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <div>
+          <span class="font-semibold text-gray-700">
+            Identifiant :
+          </span>
+        {{ currentProject.id }}
+      </div>
+
+      <div>
+          <span class="font-semibold text-gray-700">
+            Statut :
+          </span>
+        {{ currentProject.status }}
+      </div>
+
+      <div>
+          <span class="font-semibold text-gray-700">
+            Date de début :
+          </span>
+        {{ currentProject.startDate }}
+      </div>
+
+      <div>
+          <span class="font-semibold text-gray-700">
+            Budget :
+          </span>
+        {{ currentProject.budget }}
+      </div>
+
+      <div>
+          <span class="font-semibold text-gray-700">
+            Nombre de tâches :
+          </span>
+        {{ currentProject.tasks.length }}
+      </div>
+
+    </div>
+
+  </div>
+  }
+
+</section>

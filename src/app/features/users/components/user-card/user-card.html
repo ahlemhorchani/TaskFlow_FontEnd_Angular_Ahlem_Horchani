@@ -8,7 +8,12 @@
       {{ user.name | initials }}
     </div>
     <div>
-      <h3 class="text-lg font-bold text-gray-900">{{ user().name | titlecase }}</h3>
+      <a
+        [routerLink]="['/users', user().id]"
+        (click)="$event.stopPropagation()"
+        class="text-lg font-bold text-gray-900 hover:text-indigo-600
+         transition-colors"
+      >{{ user().name | titlecase }}</a>
       <p class="text-sm text-gray-500">{{ user().email | lowercase }}</p>
     </div>
 
@@ -54,5 +59,18 @@
       Aucune tâche assignée
     </p>
     }
+  </div>
+  <!-- Bouton de navigation vers les détails utilisateur -->
+  <div class="pt-3 border-t border-gray-100">
+    <a
+      [routerLink]="['/users', user().id]"
+      (click)="$event.stopPropagation()"
+      class="block w-full text-center px-4 py-2
+           bg-indigo-600 hover:bg-indigo-700
+           text-white text-sm font-medium rounded-lg
+           transition-colors"
+    >
+      Voir le profil
+    </a>
   </div>
 </div>

@@ -4,11 +4,11 @@ export type TaskStatus = 'En attente' | 'En cours' | 'Terminé';
 
 // Interface représentant une tâche
 export interface Task {
-  id: number;
+  id: string | number;
   title: string;
+  description?: string;
   priority: TaskPriority;
   status: TaskStatus;
-  dueDate: string ;
-  description : string ;
-  assigneeId?: number; // Propriedé optionnelle autorisant un ID de membre
+  dueDate: string;
+  assigneeId?: string | number | null;
 }

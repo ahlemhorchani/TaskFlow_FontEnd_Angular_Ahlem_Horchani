@@ -1,20 +1,49 @@
-<!-- features/tasks/components/task-form/task-form.html -->
 <form
   [formGroup]="taskForm"
   (ngSubmit)="onSubmit()"
   novalidate
-  class="max-w-2xl mx-auto bg-white p-6 rounded-xl shadow-md border border-gray-200 space-y-5"
+  class="w-full max-w-2xl mx-auto bg-white p-4 sm:p-6 rounded-xl shadow-md border border-gray-200 space-y-5"
 >
   <h3 class="text-lg font-bold text-gray-800">
     {{ isEditMode ? 'Modifier la tâche' : 'Nouvelle tâche' }}
   </h3>
 
-  <!-- Titre (Obligatoire, min 3 caractères) -->
+  <!-- Message de succès -->
+  @if (statusMessage()) {
+  <div
+    role="status"
+    class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center gap-2"
+  >
+    <span>✓</span>
+    <span>{{ statusMessage() }}</span>
+  </div>
+  }
+
+  <!-- Message d'erreur -->
+  @if (errorMessage()) {
+  <div
+    role="alert"
+    class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex items-center gap-2"
+  >
+    <span>⚠</span>
+    <span>{{ errorMessage() }}</span>
+  </div>
+  }
+
+  <!-- Titre -->
   @let titleCtrl = taskForm.get('title');
+
   <div>
     <label for="task-title" class="block text-sm font-medium text-gray-700 mb-1">
-      Titre <span class="text-red-500">*</span>
+      Titre
+      <span class="text-red-600 font-bold" title="Champ obligatoire">*</span>
+      <span class="text-xs font-normal text-gray-500 ml-1">(obligatoire)</span>
+
+      @if (titleCtrl?.valid && (titleCtrl?.touched || titleCtrl?.dirty)) {
+      <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+      }
     </label>
+
     <input
       id="task-title"
       type="text"
@@ -22,31 +51,47 @@
       placeholder="Ex: Configurer l'API REST"
       class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
       [class]="
-        titleCtrl?.invalid && titleCtrl?.touched
+        titleCtrl?.invalid && (titleCtrl?.touched || titleCtrl?.dirty)
           ? 'border-red-500 focus:ring-red-200'
-          : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+          : titleCtrl?.valid && (titleCtrl?.touched || titleCtrl?.dirty)
+            ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
       "
     />
-    @if (titleCtrl?.invalid && titleCtrl?.touched) {
+
+    @if (titleCtrl?.invalid && (titleCtrl?.touched || titleCtrl?.dirty)) {
     <div class="mt-1 text-xs text-red-600 space-y-0.5">
       @if (titleCtrl?.errors?.['required']) {
       <p>Le titre est obligatoire.</p>
       }
+
+      @if (titleCtrl?.errors?.['whitespace']) {
+      <p>Le titre ne peut pas contenir uniquement des espaces.</p>
+      }
+
       @if (titleCtrl?.errors?.['minlength']) {
       <p>
-        Le titre doit contenir au moins {{ titleCtrl?.errors?.['minlength'].requiredLength }} caractères.
+        Le titre doit contenir au moins
+        {{ titleCtrl?.errors?.['minlength'].requiredLength }} caractères.
       </p>
       }
     </div>
     }
   </div>
 
-  <!-- Description (Max 200 caractères) -->
+  <!-- Description -->
   @let descCtrl = taskForm.get('description');
+
   <div>
     <label for="task-description" class="block text-sm font-medium text-gray-700 mb-1">
       Description
+      <span class="text-gray-400 text-xs">(facultatif)</span>
+
+      @if (descCtrl?.valid && (descCtrl?.touched || descCtrl?.dirty)) {
+      <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+      }
     </label>
+
     <textarea
       id="task-description"
       rows="3"
@@ -54,45 +99,61 @@
       placeholder="Détails de la tâche (200 caractères max)..."
       class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
       [class]="
-        descCtrl?.invalid && descCtrl?.touched
+        descCtrl?.invalid && (descCtrl?.touched || descCtrl?.dirty)
           ? 'border-red-500 focus:ring-red-200'
-          : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+          : descCtrl?.valid && (descCtrl?.touched || descCtrl?.dirty)
+            ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
       "
     ></textarea>
-    @if (descCtrl?.invalid && descCtrl?.touched) {
+
+    @if (descCtrl?.invalid && (descCtrl?.touched || descCtrl?.dirty)) {
     <div class="mt-1 text-xs text-red-600">
       @if (descCtrl?.errors?.['maxlength']) {
       <p>
-        La description ne doit pas dépasser {{ descCtrl?.errors?.['maxlength'].requiredLength }} caractères.
+        La description ne doit pas dépasser
+        {{ descCtrl?.errors?.['maxlength'].requiredLength }} caractères.
       </p>
       }
     </div>
     }
   </div>
 
-  <!-- Priorité & Statut -->
+  <!-- Priorité et Statut -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <!-- Priorité (Obligatoire) -->
+
+    <!-- Priorité -->
     @let priorityCtrl = taskForm.get('priority');
+
     <div>
       <label for="task-priority" class="block text-sm font-medium text-gray-700 mb-1">
-        Priorité <span class="text-red-500">*</span>
+        Priorité
+        <span class="text-red-600 font-bold" title="Champ obligatoire">*</span>
+        <span class="text-xs font-normal text-gray-500 ml-1">(obligatoire)</span>
+
+        @if (priorityCtrl?.valid && (priorityCtrl?.touched || priorityCtrl?.dirty)) {
+        <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+        }
       </label>
+
       <select
         id="task-priority"
         formControlName="priority"
         class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
         [class]="
-          priorityCtrl?.invalid && priorityCtrl?.touched
+          priorityCtrl?.invalid && (priorityCtrl?.touched || priorityCtrl?.dirty)
             ? 'border-red-500 focus:ring-red-200'
-            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+            : priorityCtrl?.valid && (priorityCtrl?.touched || priorityCtrl?.dirty)
+              ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+              : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
         "
       >
         @for (prio of priorities; track prio) {
         <option [value]="prio">{{ prio }}</option>
         }
       </select>
-      @if (priorityCtrl?.invalid && priorityCtrl?.touched) {
+
+      @if (priorityCtrl?.invalid && (priorityCtrl?.touched || priorityCtrl?.dirty)) {
       <div class="mt-1 text-xs text-red-600">
         @if (priorityCtrl?.errors?.['required']) {
         <p>La priorité est obligatoire.</p>
@@ -101,27 +162,38 @@
       }
     </div>
 
-    <!-- Statut (Obligatoire) -->
+    <!-- Statut -->
     @let statusCtrl = taskForm.get('status');
+
     <div>
       <label for="task-status" class="block text-sm font-medium text-gray-700 mb-1">
-        Statut <span class="text-red-500">*</span>
+        Statut
+        <span class="text-red-600 font-bold" title="Champ obligatoire">*</span>
+        <span class="text-xs font-normal text-gray-500 ml-1">(obligatoire)</span>
+
+        @if (statusCtrl?.valid && (statusCtrl?.touched || statusCtrl?.dirty)) {
+        <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+        }
       </label>
+
       <select
         id="task-status"
         formControlName="status"
         class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
         [class]="
-          statusCtrl?.invalid && statusCtrl?.touched
+          statusCtrl?.invalid && (statusCtrl?.touched || statusCtrl?.dirty)
             ? 'border-red-500 focus:ring-red-200'
-            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+            : statusCtrl?.valid && (statusCtrl?.touched || statusCtrl?.dirty)
+              ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+              : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
         "
       >
         @for (st of statuses; track st) {
         <option [value]="st">{{ st }}</option>
         }
       </select>
-      @if (statusCtrl?.invalid && statusCtrl?.touched) {
+
+      @if (statusCtrl?.invalid && (statusCtrl?.touched || statusCtrl?.dirty)) {
       <div class="mt-1 text-xs text-red-600">
         @if (statusCtrl?.errors?.['required']) {
         <p>Le statut est obligatoire.</p>
@@ -131,43 +203,73 @@
     </div>
   </div>
 
-  <!-- Date d'échéance (Obligatoire) & Utilisateur assigné (Facultatif) -->
+  <!-- Date d'échéance et Utilisateur assigné -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+    <!-- Date d'échéance -->
     @let dueDateCtrl = taskForm.get('dueDate');
+
     <div>
       <label for="task-due-date" class="block text-sm font-medium text-gray-700 mb-1">
-        Date d'échéance <span class="text-red-500">*</span>
+        Date d'échéance
+        <span class="text-red-600 font-bold" title="Champ obligatoire">*</span>
+        <span class="text-xs font-normal text-gray-500 ml-1">(obligatoire)</span>
+
+        @if (dueDateCtrl?.valid && (dueDateCtrl?.touched || dueDateCtrl?.dirty)) {
+        <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+        }
       </label>
+
       <input
         id="task-due-date"
         type="date"
         formControlName="dueDate"
         class="w-full px-3.5 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 transition"
         [class]="
-          dueDateCtrl?.invalid && dueDateCtrl?.touched
+          dueDateCtrl?.invalid && (dueDateCtrl?.touched || dueDateCtrl?.dirty)
             ? 'border-red-500 focus:ring-red-200'
-            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+            : dueDateCtrl?.valid && (dueDateCtrl?.touched || dueDateCtrl?.dirty)
+              ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+              : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
         "
       />
-      @if (dueDateCtrl?.invalid && dueDateCtrl?.touched) {
-      <div class="mt-1 text-xs text-red-600">
+
+      @if (dueDateCtrl?.invalid && (dueDateCtrl?.touched || dueDateCtrl?.dirty)) {
+      <div class="mt-1 text-xs text-red-600 space-y-0.5">
         @if (dueDateCtrl?.errors?.['required']) {
         <p>La date d'échéance est obligatoire.</p>
+        }
+
+        @if (dueDateCtrl?.errors?.['pastDate']) {
+        <p>
+          La date d'échéance doit être supérieure ou égale à la date actuelle.
+        </p>
         }
       </div>
       }
     </div>
 
+    <!-- Utilisateur assigné -->
     <div>
       <label for="task-assignee" class="block text-sm font-medium text-gray-700 mb-1">
-        Utilisateur assigné <span class="text-gray-400 text-xs">(facultatif)</span>
+        Utilisateur assigné
+        <span class="text-gray-400 text-xs">(facultatif)</span>
+
+        @if (
+        taskForm.get('assigneeId')?.valid &&
+        (taskForm.get('assigneeId')?.touched || taskForm.get('assigneeId')?.dirty)
+        ) {
+        <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+        }
       </label>
+
       <select
         id="task-assignee"
         formControlName="assigneeId"
         class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 transition"
       >
         <option [ngValue]="null">-- Non assigné --</option>
+
         @for (user of users(); track user.id) {
         <option [ngValue]="user.id">{{ user.name }}</option>
         }
@@ -175,14 +277,43 @@
     </div>
   </div>
 
-  <!-- Bouton de soumission -->
-  <div class="flex justify-end pt-2">
+  <!-- Validation de groupe -->
+  @if (
+  taskForm.hasError('completedWithoutDueDate') &&
+  (statusCtrl?.touched || dueDateCtrl?.touched || taskForm.touched)
+  ) {
+  <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+    <p>
+      Si le statut d'une tâche est « Terminé », sa date d'échéance doit être renseignée.
+    </p>
+  </div>
+  }
+
+  <!-- Boutons Annuler et Enregistrer -->
+  <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
+
+    <!-- Annuler -->
+    <button
+      type="button"
+      (click)="onCancel()"
+      [disabled]="saving"
+      class="w-full sm:w-auto px-5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+    >
+      Annuler
+    </button>
+
+    <!-- Enregistrer -->
     <button
       type="submit"
-      [disabled]="taskForm.invalid"
-      class="px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
+      [disabled]="taskForm.invalid || saving"
+      class="w-full sm:w-auto px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:bg-gray-300 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2 cursor-pointer"
     >
-      {{ isEditMode ? 'Modifier la tâche' : 'Ajouter la tâche' }}
+      @if (saving) {
+      <span class="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
+      <span>Enregistrement...</span>
+      } @else {
+      <span>Enregistrer</span>
+      }
     </button>
   </div>
 </form>

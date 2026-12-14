@@ -1,8 +1,102 @@
-<div class="container mx-auto p-6">
-  <h2 class="text-2xl font-bold text-gray-800 mb-6">Liste des projets</h2>
 
-  <!-- Partie 7 : Two-Way Data Binding avec [(ngModel)] -->
-  <div class="mb-6 max-w-md">
+<div class="container mx-auto p-6 space-y-6">
+
+  @if (feedbackMessage()) {
+  <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
+    {{ feedbackMessage() }}
+  </div>
+  }
+
+  @if (errorMessage()) {
+  <div class="p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm font-medium">
+    {{ errorMessage() }}
+  </div>
+  }
+
+  <!-- En-tête -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <h2 class="text-2xl font-bold text-gray-800">
+      Liste des projets
+    </h2>
+
+    <button
+      type="button"
+      [routerLink]="['/projects/new']"
+      (click)="openNewProjectForm()"
+      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer"
+    >
+      + Nouveau projet
+    </button>
+  </div>
+
+  <!-- Filtre des tâches -->
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+    <label class="text-sm font-medium text-gray-700">
+      Filtrer les tâches :
+    </label>
+
+    <select
+      [ngModel]="taskStatusFilter()"
+      (ngModelChange)="taskStatusFilter.set($event)"
+      class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500"
+    >
+      <option value="all">Toutes les tâches</option>
+      <option value="En cours">En cours</option>
+      <option value="Terminé">Terminées</option>
+    </select>
+  </div>
+
+  <!-- Formulaire projet -->
+  @if (showProjectForm()) {
+  <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-lg font-bold text-gray-800">
+        {{ selectedProject() ? 'Modifier le projet' : 'Nouveau projet' }}
+      </h3>
+
+      <button
+        type="button"
+        (click)="closeProjectForm()"
+        class="text-xs text-slate-600 hover:text-slate-900 underline cursor-pointer"
+      >
+        Fermer
+      </button>
+    </div>
+
+    <app-project-form
+      [projectToEdit]="selectedProject()"
+      (projectSubmitted)="handleProjectSave($event)"
+    ></app-project-form>
+  </div>
+  }
+
+  <!-- Formulaire tâche -->
+  @if (showTaskForm()) {
+  <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-lg font-bold text-gray-800">
+        {{ selectedTask() ? 'Modifier la tâche' : 'Ajouter une tâche' }}
+      </h3>
+
+      <button
+        type="button"
+        (click)="closeTaskForm()"
+        class="text-xs text-slate-600 hover:text-slate-900 underline cursor-pointer"
+      >
+        Fermer
+      </button>
+    </div>
+
+    <app-task-form
+      [projectId]="targetProjectId()"
+      [taskToEdit]="selectedTask()"
+      (taskSubmitted)="handleTaskSubmitted($event)"
+    ></app-task-form>
+  </div>
+  }
+
+  <!-- Recherche -->
+  <div class="max-w-md">
     <input
       type="text"
       [(ngModel)]="searchTerm"
@@ -11,32 +105,26 @@
     />
   </div>
 
-  <!-- Partie 8 : Nouvelle syntaxe @for pour afficher les projets -->
+  <!-- Liste des projets -->
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
     @for (project of filteredProjects(); track project.id) {
     <app-project-card
       [project]="project"
+      [assigneesMap]="assigneesMap()"
+      [taskStatusFilter]="taskStatusFilter()"
       (projectSelected)="onProjectSelected($event)"
-    >
-    </app-project-card>
+      (editRequested)="selectProjectForEdit($event)"
+      (addTaskRequested)="openAddTaskForm($event)"
+      (taskEditRequested)="openEditTaskForm($event)"
+      (taskStatusChange)="onTaskStatusChange($event)"
+      (taskDeleteRequested)="onTaskDelete($event)"
+    ></app-project-card>
     } @empty {
-    <p class="text-gray-500 col-span-full">Aucun projet trouvé.</p>
+    <p class="text-gray-500 col-span-full">
+      Aucun projet trouvé.
+    </p>
     }
+
   </div>
 </div>
-
-<!-- features/projects/components/project-list/project-list.component.html -->
-<h2>Gestion des projets</h2>
-
-<!-- Un seul formulaire qui s'adapte selon que selectedProject est null ou non -->
-<app-project-form
-  [projectToEdit]="selectedProject"
-  (projectSubmitted)="handleProjectSave($event)"
-></app-project-form>
-
-<h2>Gestion des Tasks</h2>
-
-<app-task-form
-  [taskToEdit]="selectedTask"
-  (taskSubmitted)="handleTaskSubmitted($event)"
-/>

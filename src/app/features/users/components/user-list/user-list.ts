@@ -32,8 +32,13 @@ export class UserListComponent implements OnInit {
     return allUsers.map((user) => {
       const projectGroups = allProjects
         .map((project) => {
-          const userTasks = project.tasks.filter(
-            (task: any) => task.assigneeId === user.id || task.assignee === user.name,
+          const userTasks = (project.tasks ?? []).filter(
+            (task: any) =>
+              (task.assigneeId !== undefined &&
+                task.assigneeId !== null &&
+                String(task.assigneeId) === String(user.id)) ||
+              (task.assignee &&
+                String(task.assignee).trim().toLowerCase() === user.name.trim().toLowerCase()),
           );
 
           return {

@@ -1,44 +1,47 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Task, TaskPriority, TaskStatus } from '../../models/task.model';
-import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
-import { DeadlinePipe} from '../../../../shared/pipes/deadline.pip';
+import { Task } from '../../models/task.model';
+import { TaskItemComponent, TaskStatusChangeEvent } from '../task-item/task-item';
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [CommonModule, TruncatePipe,DeadlinePipe],
+  imports: [CommonModule, TaskItemComponent],
   templateUrl: './task-list.html',
   styleUrl: './task-list.css',
 })
 export class TaskListComponent {
+  // Inputs
   tasks = input.required<Task[]>();
+  showAssignee = input<boolean>(false);
+  assigneesMap = input<Record<string, string>>({});
 
-  // Style de la bordure latérale et fond selon le statut
-  getTaskStatusClass(status: TaskStatus): string {
-    switch (status) {
-      case 'Terminé':
-        return 'border-l-emerald-500 bg-emerald-50/40 text-emerald-900';
-      case 'En cours':
-        return 'border-l-indigo-500 bg-indigo-50/40 text-indigo-900';
-      case 'En attente':
-        return 'border-l-amber-500 bg-amber-50/40 text-amber-900';
-      default:
-        return 'border-l-slate-400 bg-slate-50 text-slate-800';
-    }
+  // Outputs
+  editTask = output<Task>();
+  taskStatusChange = output<TaskStatusChangeEvent>();
+  deleteTask = output<string | number>();
+
+  // Modifier une tâche
+  onEdit(task: Task): void {
+    this.editTask.emit({ ...task });
   }
 
-  // Style des badges de priorité
-  getPriorityClass(priority: TaskPriority): string {
-    switch (priority) {
-      case 'Haute':
-        return 'bg-red-100 text-red-700 font-bold';
-      case 'Moyenne':
-        return 'bg-orange-100 text-orange-700 font-semibold';
-      case 'Basse':
-        return 'bg-slate-100 text-slate-600 font-normal';
-      default:
-        return 'bg-slate-100 text-slate-600';
+  // Changer le statut
+  onChildStatusChange(event: TaskStatusChangeEvent): void {
+    this.taskStatusChange.emit(event);
+  }
+
+  // Supprimer une tâche
+  onDeleteTask(taskId: string | number): void {
+    this.deleteTask.emit(taskId);
+  }
+
+  // Récupérer le nom de l'utilisateur assigné
+  getAssigneeName(task: Task): string | null {
+    if (task.assigneeId === undefined || task.assigneeId === null) {
+      return null;
     }
+
+    return this.assigneesMap()[String(task.assigneeId)] ?? null;
   }
 }

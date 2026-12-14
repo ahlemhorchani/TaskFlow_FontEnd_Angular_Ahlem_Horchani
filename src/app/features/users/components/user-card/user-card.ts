@@ -4,11 +4,11 @@ import { User } from '../../models/user.model';
 import { Task } from '../../../projects/models/task.model';
 import { UserProjectGroupComponent } from '../user-project-group/user-project-group';
 import { InitialsPipe} from '../../../../shared/pipes/initials.pipe';
-
+import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-user-card',
   standalone: true,
-  imports: [CommonModule, UserProjectGroupComponent, InitialsPipe],
+  imports: [CommonModule, UserProjectGroupComponent, InitialsPipe,RouterLink],
   templateUrl: './user-card.html',
 })
 export class UserCardComponent {

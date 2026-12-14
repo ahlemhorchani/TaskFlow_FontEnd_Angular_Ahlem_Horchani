@@ -1,4 +1,3 @@
-// features/tasks/components/task-form/task-form.component.ts
 import { Component, OnInit, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -21,19 +20,21 @@ export class TaskFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
 
-  // 6) Réception de la tâche à modifier (ou null en mode création)
+  projectId = input<string | number | null>(null);
   taskToEdit = input<Task | null>(null);
+  isSubmitting = input<boolean>(false);
+  statusMessage = input<string | null>(null);
+  errorMessage = input<string | null>(null);
 
-  // 6) Émission des données validées vers le composant parent
   taskSubmitted = output<Task>();
+  cancelled = output<void>();
 
   readonly priorities: TaskPriority[] = ['Haute', 'Moyenne', 'Basse'];
   readonly statuses: TaskStatus[] = ['En attente', 'En cours', 'Terminé'];
 
-  // 1) Liste des utilisateurs récupérée depuis UserService
   users = signal<UserOption[]>([]);
+  localSubmitting = signal<boolean>(false);
 
-  // 1) & 2) FormGroup construit avec FormBuilder et valeurs par défaut
   taskForm: FormGroup = this.fb.group({
     id: [0],
     title: ['', [Validators.required, Validators.minLength(3)]],
@@ -41,25 +42,31 @@ export class TaskFormComponent implements OnInit {
     priority: ['Moyenne' as TaskPriority, [Validators.required]],
     status: ['En attente' as TaskStatus, [Validators.required]],
     dueDate: ['', [Validators.required]],
-    assigneeId: [null as number | null], // Facultatif
+    assigneeId: [null as number | null],
   });
 
   constructor() {
-    // 6) Préremplissage avec patchValue() en mode modification, ou réinitialisation en mode création
     effect(() => {
       const task = this.taskToEdit();
       if (task) {
+        const formattedDate = task.dueDate ? String(task.dueDate).slice(0, 10) : '';
         this.taskForm.patchValue({
           id: task.id,
           title: task.title,
           description: task.description ?? '',
           priority: task.priority,
           status: task.status,
-          dueDate: task.dueDate,
+          dueDate: formattedDate,
           assigneeId: task.assigneeId ?? null,
         });
       } else {
         this.resetToDefaults();
+      }
+    });
+
+    effect(() => {
+      if (!this.isSubmitting()) {
+        this.localSubmitting.set(false);
       }
     });
   }
@@ -79,6 +86,10 @@ export class TaskFormComponent implements OnInit {
     return this.taskToEdit() !== null;
   }
 
+  get saving(): boolean {
+    return this.isSubmitting() || this.localSubmitting();
+  }
+
   private resetToDefaults(): void {
     this.taskForm.reset({
       id: 0,
@@ -91,12 +102,48 @@ export class TaskFormComponent implements OnInit {
     });
   }
 
-  // 5) Soumission du formulaire
+  onCancel(): void {
+    this.resetToDefaults();
+    this.localSubmitting.set(false);
+    this.cancelled.emit();
+  }
+
+  /*
   onSubmit(): void {
     if (this.taskForm.invalid) {
       this.taskForm.markAllAsTouched();
       return;
     }
+
+    const raw = this.taskForm.getRawValue();
+    const editing = this.taskToEdit();
+
+    const submittedTask: Task = {
+      id: editing ? editing.id : raw.id || Date.now(),
+      title: raw.title.trim(),
+      description: (raw.description ?? '').trim(),
+      priority: raw.priority,
+      status: raw.status,
+      dueDate: raw.dueDate,
+      ...(raw.assigneeId !== null && raw.assigneeId !== ''
+        ? { assigneeId: Number(raw.assigneeId) }
+        : {}),
+    };
+
+    console.log('Données de la tâche (getRawValue) :', raw);
+    console.log('Tâche soumise :', submittedTask);
+
+    this.taskSubmitted.emit(submittedTask);
+    this.resetToDefaults();
+  }
+  */
+  onSubmit(): void {
+    if (this.taskForm.invalid || this.saving) {
+      this.taskForm.markAllAsTouched();
+      return;
+    }
+
+    this.localSubmitting.set(true);
 
     const raw = this.taskForm.getRawValue();
     const editing = this.taskToEdit();

@@ -1,32 +1,55 @@
-<!-- features/projects/components/project-form/project-form.component.html -->
 <form
   #projectForm="ngForm"
   (ngSubmit)="onSubmit(projectForm)"
   novalidate
-  class="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-md border border-gray-200 space-y-6"
+  class="w-full max-w-3xl mx-auto bg-white p-4 sm:p-6 rounded-xl shadow-md border border-gray-200 space-y-5 sm:space-y-6"
 >
-  <!-- BONUS (6) : Groupe 1 - Informations générales -->
+  @if (statusMessage()) {
+  <div
+    role="status"
+    class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center gap-2"
+  >
+    <span>✓</span>
+    <span>{{ statusMessage() }}</span>
+  </div>
+  }
+
+  @if (errorMessage()) {
+  <div
+    role="alert"
+    class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex items-center gap-2"
+  >
+    <span>⚠</span>
+    <span>{{ errorMessage() }}</span>
+  </div>
+  }
+
+  <!-- Groupe 1 - Informations générales -->
   <fieldset
     ngModelGroup="generalInfo"
     #generalGroup="ngModelGroup"
-    class="border border-gray-200 rounded-lg p-5 space-y-4 bg-gray-50/50"
+    class="border border-gray-200 rounded-lg p-4 sm:p-5 space-y-4 bg-gray-50/50"
   >
-    <legend class="px-2 text-base font-semibold text-gray-800 flex items-center gap-2">
+    <legend class="px-2 text-sm sm:text-base font-semibold text-gray-800 flex flex-wrap items-center gap-2">
       <span>Informations générales</span>
       @if (generalGroup.touched) {
       <span
         class="text-xs font-medium px-2.5 py-0.5 rounded-full"
         [class]="generalGroup.valid ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
       >
-          {{ generalGroup.valid ? 'Valide' : 'Invalide' }}
-        </span>
+        {{ generalGroup.valid ? 'Valide' : 'Invalide' }}
+      </span>
       }
     </legend>
 
-    <!-- Nom du projet -->
+    <!-- Nom du projet (Obligatoire) -->
     <div>
       <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
-        Nom du projet <span class="text-red-500">*</span>
+        Nom du projet <span class="text-red-600 font-bold" title="Champ obligatoire">*</span>
+        <span class="text-xs font-normal text-gray-500 ml-1">(obligatoire)</span>
+        @if (nameCtrl.valid && (nameCtrl.touched || nameCtrl.dirty)) {
+        <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+        }
       </label>
       <input
         id="name"
@@ -41,7 +64,9 @@
         [class]="
           nameCtrl.invalid && (nameCtrl.touched || nameCtrl.dirty)
             ? 'border-red-500 focus:ring-red-200'
-            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+            : nameCtrl.valid && (nameCtrl.touched || nameCtrl.dirty)
+              ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+              : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
         "
       />
       @if (nameCtrl.invalid && (nameCtrl.touched || nameCtrl.dirty)) {
@@ -58,10 +83,14 @@
       }
     </div>
 
-    <!-- Description -->
+    <!-- Description (Obligatoire) -->
     <div>
       <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
-        Description <span class="text-red-500">*</span>
+        Description <span class="text-red-600 font-bold" title="Champ obligatoire">*</span>
+        <span class="text-xs font-normal text-gray-500 ml-1">(obligatoire)</span>
+        @if (descCtrl.valid && (descCtrl.touched || descCtrl.dirty)) {
+        <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+        }
       </label>
       <textarea
         id="description"
@@ -76,7 +105,9 @@
         [class]="
           descCtrl.invalid && (descCtrl.touched || descCtrl.dirty)
             ? 'border-red-500 focus:ring-red-200'
-            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+            : descCtrl.valid && (descCtrl.touched || descCtrl.dirty)
+              ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+              : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
         "
       ></textarea>
       @if (descCtrl.invalid && (descCtrl.touched || descCtrl.dirty)) {
@@ -97,7 +128,11 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
         <label for="status" class="block text-sm font-medium text-gray-700 mb-1">
-          Statut <span class="text-red-500">*</span>
+          Statut <span class="text-red-600 font-bold" title="Champ obligatoire">*</span>
+          <span class="text-xs font-normal text-gray-500 ml-1">(obligatoire)</span>
+          @if (statusCtrl.valid && (statusCtrl.touched || statusCtrl.dirty)) {
+          <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+          }
         </label>
         <select
           id="status"
@@ -109,7 +144,9 @@
           [class]="
             statusCtrl.invalid && (statusCtrl.touched || statusCtrl.dirty)
               ? 'border-red-500 focus:ring-red-200'
-              : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+              : statusCtrl.valid && (statusCtrl.touched || statusCtrl.dirty)
+                ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+                : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
           "
         >
           @for (st of statuses; track st) {
@@ -127,7 +164,11 @@
 
       <div>
         <label for="startDate" class="block text-sm font-medium text-gray-700 mb-1">
-          Date de début <span class="text-red-500">*</span>
+          Date de début <span class="text-red-600 font-bold" title="Champ obligatoire">*</span>
+          <span class="text-xs font-normal text-gray-500 ml-1">(obligatoire)</span>
+          @if (startDateCtrl.valid && (startDateCtrl.touched || startDateCtrl.dirty)) {
+          <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+          }
         </label>
         <input
           id="startDate"
@@ -140,7 +181,9 @@
           [class]="
             startDateCtrl.invalid && (startDateCtrl.touched || startDateCtrl.dirty)
               ? 'border-red-500 focus:ring-red-200'
-              : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+              : startDateCtrl.valid && (startDateCtrl.touched || startDateCtrl.dirty)
+                ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+                : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
           "
         />
         @if (startDateCtrl.invalid && (startDateCtrl.touched || startDateCtrl.dirty)) {
@@ -154,27 +197,31 @@
     </div>
   </fieldset>
 
-  <!-- BONUS (6) : Groupe 2 - Informations financières -->
+  <!-- Groupe 2 - Informations financières -->
   <fieldset
     ngModelGroup="financialInfo"
     #financialGroup="ngModelGroup"
-    class="border border-gray-200 rounded-lg p-5 space-y-4 bg-gray-50/50"
+    class="border border-gray-200 rounded-lg p-4 sm:p-5 space-y-4 bg-gray-50/50"
   >
-    <legend class="px-2 text-base font-semibold text-gray-800 flex items-center gap-2">
+    <legend class="px-2 text-sm sm:text-base font-semibold text-gray-800 flex flex-wrap items-center gap-2">
       <span>Informations financières</span>
       @if (financialGroup.touched) {
       <span
         class="text-xs font-medium px-2.5 py-0.5 rounded-full"
         [class]="financialGroup.valid ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
       >
-          {{ financialGroup.valid ? 'Valide' : 'Invalide' }}
-        </span>
+        {{ financialGroup.valid ? 'Valide' : 'Invalide' }}
+      </span>
       }
     </legend>
 
     <div>
       <label for="budget" class="block text-sm font-medium text-gray-700 mb-1">
-        Budget <span class="text-red-500">*</span>
+        Budget <span class="text-red-600 font-bold" title="Champ obligatoire">*</span>
+        <span class="text-xs font-normal text-gray-500 ml-1">(obligatoire)</span>
+        @if (budgetCtrl.valid && (budgetCtrl.touched || budgetCtrl.dirty)) {
+        <span class="ml-2 text-xs font-semibold text-emerald-700">✓ Valide</span>
+        }
       </label>
       <input
         id="budget"
@@ -189,7 +236,9 @@
         [class]="
           budgetCtrl.invalid && (budgetCtrl.touched || budgetCtrl.dirty)
             ? 'border-red-500 focus:ring-red-200'
-            : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+            : budgetCtrl.valid && (budgetCtrl.touched || budgetCtrl.dirty)
+              ? 'border-emerald-500 focus:ring-emerald-200 focus:border-emerald-500'
+              : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
         "
       />
       @if (budgetCtrl.invalid && (budgetCtrl.touched || budgetCtrl.dirty)) {
@@ -205,7 +254,8 @@
     </div>
   </fieldset>
 
-  <!-- Bouton de soumission -->
+  <!-- Boutons Annuler & Enregistrer -->
+  <!--
   <div class="flex justify-end">
     <button
       type="submit"
@@ -213,6 +263,30 @@
       class="px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
     >
       {{ isEditMode ? 'Modifier le projet' : 'Ajouter le projet' }}
+    </button>
+  </div>
+  -->
+  <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
+    <button
+      type="button"
+      (click)="onCancel(projectForm)"
+      [disabled]="saving()"
+      class="w-full sm:w-auto px-5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+    >
+      Annuler
+    </button>
+
+    <button
+      type="submit"
+      [disabled]="projectForm.invalid || saving()"
+      class="w-full sm:w-auto px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:bg-gray-300 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2 cursor-pointer"
+    >
+      @if (saving()) {
+      <span class="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
+      <span>Enregistrement...</span>
+      } @else {
+      <span>Enregistrer</span>
+      }
     </button>
   </div>
 </form>
